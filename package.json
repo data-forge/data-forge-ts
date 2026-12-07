@@ -65,7 +65,7 @@
     "@data-forge/serialization": "^1.0.0",
     "dayjs": "^1.8.12",
     "easy-table": "1.1.0",
-    "json5": "^2.1.0",
+    "json5": "^2.2.3",
     "numeral": "^2.0.6",
     "papaparse": "5.2.0",
     "typy": "^3.0.1"
