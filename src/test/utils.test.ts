@@ -1,6 +1,6 @@
 import { assert, expect } from 'chai';
 import 'mocha';
-import { determineType, isObject, isNumber, isString, isDate, isBoolean, isUndefined, isFunction } from '../lib/utils';
+import { determineType, makeDistinct, isObject, isNumber, isString, isDate, isBoolean, isUndefined, isFunction } from '../lib/utils';
 // @ts-ignore
 import moment from "dayjs";
 
@@ -73,5 +73,13 @@ describe("utils", () => {
     it("can detect function", () => {
         // eslint-disable-next-line @typescript-eslint/no-empty-function
         expect(isFunction(() => {})).to.eql(true);
+    });
+
+    it("can make items distinct", () => {
+        expect(makeDistinct(["a", "b", "a"])).to.eql(["a", "b"]);
+    });
+
+    it("can make items distinct when an item is the name of an object property", () => {
+        expect(makeDistinct(["constructor", "a", "constructor", "__proto__"])).to.eql(["constructor", "a", "__proto__"]);
     });
 });

@@ -20,13 +20,13 @@ export function* mapIterable<InT, OutT> (items: Iterable<InT>, mapFn: (item: InT
 // Helper function to only return distinct items.
 //
 export function makeDistinct<ItemT, KeyT>(items: Iterable<ItemT>, selector?: (item: ItemT) => KeyT): ItemT[] {
-    const set: any = {};
+    const set = new Set<any>();
     const output: any[] = [];
     for (const item of items) {
         var key = selector && selector(item) || item;
-        if (!set[key]) {
+        if (!set.has(key)) {
             // Haven't yet seen this key.
-            set[key] = true;
+            set.add(key);
             output.push(item);
         }
     }

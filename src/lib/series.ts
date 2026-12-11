@@ -27,7 +27,7 @@ import moment from "dayjs";
 // @ts-ignore
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 moment.extend(customParseFormat);
-import { toMap, isArray, isFunction, isNumber, isString, isDate, isObject } from './utils';
+import { toMap, toMap2, isArray, isFunction, isNumber, isString, isDate, isObject } from './utils';
 import { range, replicate } from '..';
 import numeral from 'numeral';
 import { CachedIteratorIterable } from './iterables/cached-iterator-iterable';
@@ -5302,14 +5302,14 @@ export class Series<IndexT = number, ValueT = any> implements ISeries<IndexT, Va
 
         return new Series<number, ISeries<IndexT, ValueT>>(() => {
             const groups: any[] = []; // Each group, in order of discovery.
-            const groupMap: any = {}; // Group map, records groups by key.
+            const groupMap = new Map<string, any[]>(); // Group map, records groups by key.
             
             let valueIndex = 0;
     
             for (const pair of this.getContent().pairs) {
-                const groupKey = selector(pair[1], valueIndex);
+                const groupKey = String(selector(pair[1], valueIndex));
                 ++valueIndex;
-                const existingGroup = groupMap[groupKey];
+                const existingGroup = groupMap.get(groupKey);
                 if (existingGroup) {
                     existingGroup.push(pair);
                 }
@@ -5317,7 +5317,7 @@ export class Series<IndexT = number, ValueT = any> implements ISeries<IndexT, Va
                     const newGroup: any[] = [];
                     newGroup.push(pair);
                     groups.push(newGroup);
-                    groupMap[groupKey] = newGroup;
+                    groupMap.set(groupKey, newGroup);
                 }
             }
 
@@ -5789,20 +5789,19 @@ export class Series<IndexT = number, ValueT = any> implements ISeries<IndexT, Va
         const outer = this;
 
         return new Series<number, ResultValueT>(() => {
-            const innerMap = inner
-                .groupBy(innerKeySelector)
-                .toObject(
-                    group => innerKeySelector(group.first()), 
-                    group => group
-                );
+            const innerMap = toMap2(
+                inner.groupBy(innerKeySelector),
+                group => String(innerKeySelector(group.first())),
+                group => group
+            );
 
             const outerContent = outer.getContent();
 
             const output: ResultValueT[] = [];
             
             for (const outerValue of outer) { //TODO: There should be an enumerator that does this.
-                const outerKey = outerKeySelector(outerValue);
-                const innerGroup = innerMap[outerKey];
+                const outerKey = String(outerKeySelector(outerValue));
+                const innerGroup = innerMap.get(outerKey);
                 if (innerGroup) {
                     for (const innerValue of innerGroup) {
                         output.push(resultSelector(outerValue, innerValue));

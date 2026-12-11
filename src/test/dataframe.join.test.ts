@@ -72,6 +72,21 @@ describe('DataFrame join', () => {
 		expect(result.toArray()).to.eql([ { X: 5 }, ]);
 	});    
    
+    it('can join when a key is the name of an object property', () => {
+
+        var left = new DataFrame([{ key: 'constructor', A: 1 }, { key: '__proto__', A: 2 }, { key: 'foo', A: 3 }]);
+        var right = new DataFrame([{ key: 'foo', B: 4 }]);
+
+        var result = left.join(
+                right,
+                leftRow => leftRow.key,
+                rightRow => rightRow.key,
+                (leftRow, rightRow) => ({ key: leftRow.key, A: leftRow.A, B: rightRow.B })
+            );
+
+        expect(result.toArray()).to.eql([{ key: 'foo', A: 3, B: 4 }]);
+    });
+
     it('can merge on column', () => {
         var left = new DataFrame([
             {

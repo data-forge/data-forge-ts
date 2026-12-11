@@ -36,6 +36,20 @@ describe('DataFrame concat', () => {
         ]);
     });
 
+    it('can concatenate dataframes that have a column called constructor', () => {
+
+        var concatenated = DataFrame.concat([
+            new DataFrame({ columnNames: ['driver', 'constructor'], rows: [['Max', 'Red Bull']] }),
+            new DataFrame({ columnNames: ['driver', 'constructor'], rows: [['Lewis', 'Ferrari']] }),
+        ]);
+
+        expect(concatenated.getColumnNames()).to.eql(['driver', 'constructor']);
+        expect(concatenated.toRows()).to.eql([
+            ['Max', 'Red Bull'],
+            ['Lewis', 'Ferrari'],
+        ]);
+    });
+
     it('can concatenate empty dataframe with non empty dataframe', () => {
 
         var concatenated = DataFrame.concat([
