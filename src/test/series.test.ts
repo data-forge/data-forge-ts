@@ -876,6 +876,36 @@ describe('Series', () => {
 		]);
     });
 
+	it('can distinct items when the selector returns a falsy value', () => {
+
+		var series = new Series({
+			index:  [0, 1, 2, 3, 4, 5, 6, 7],
+			values: [{ A: 0 }, { A: 0 }, { A: '' }, { A: '' }, { A: false }, { A: false }, { A: null }, { A: null }],
+		});
+
+		var collapsed = series.distinct(value => value.A);
+		expect(collapsed.toArray()).to.eql([{ A: 0 }, { A: '' }, { A: false }, { A: null }]);
+		expect(collapsed.getIndex().toArray()).to.eql([0, 2, 4, 6]);
+		expect(collapsed.toPairs()).to.eql([
+			[0, { A: 0 }],
+			[2, { A: '' }],
+			[4, { A: false }],
+			[6, { A: null }],
+		]);
+	});
+
+	it('can distinct items by bucket', () => {
+
+		var series = new Series([1, 5, 12, 15, 3]);
+		var bucketed = series.distinct(value => Math.floor(value / 10));
+		expect(bucketed.toArray()).to.eql([1, 12]);
+		expect(bucketed.getIndex().toArray()).to.eql([0, 2]);
+		expect(bucketed.toPairs()).to.eql([
+			[0, 1],
+			[2, 12],
+		]);
+	});
+
 	it('can truncate string values', () => {
 
 		var series = new Series({ index: [1, 2], values: ['foo', 'bar'] });

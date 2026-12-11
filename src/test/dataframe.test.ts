@@ -903,6 +903,24 @@ describe('DataFrame', () => {
 			[7, 4],
 		]);
     });
+
+	it('can distinct items when the selector returns a falsy value', () => {
+
+		var dataframe = new DataFrame({
+			index:  [0, 1, 2, 3, 4, 5, 6, 7],
+			values: [{ A: 0 }, { A: 0 }, { A: '' }, { A: '' }, { A: false }, { A: false }, { A: null }, { A: null }],
+		});
+
+		var collapsed = dataframe.distinct(value => value.A);
+		expect(collapsed.toArray()).to.eql([{ A: 0 }, { A: '' }, { A: false }, { A: null }]);
+		expect(collapsed.getIndex().toArray()).to.eql([0, 2, 4, 6]);
+		expect(collapsed.toPairs()).to.eql([
+			[0, { A: 0 }],
+			[2, { A: '' }],
+			[4, { A: false }],
+			[6, { A: null }],
+		]);
+	});
    
 	it('can truncate string values', () => {
 
