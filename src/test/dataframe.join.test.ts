@@ -30,6 +30,15 @@ describe('DataFrame join', () => {
 		expect(result.toArray()).to.eql([ { X: 5 }, { X: 6 }, { X: 7 }]);
 	});
 
+	it('union can work with a selector that returns a falsy value', () => {
+		var df1 = new DataFrame({ values: [{ X: 0 }, { X: 1 }] })
+		var df2 = new DataFrame({ values: [{ X: 0 }, { X: 2 }] })
+		var result = df1.union(df2, row=> row.X);
+
+		expect(result.toArray()).to.eql([ { X: 0 }, { X: 1 }, { X: 2 }]);
+		expect(result.toPairs()).to.eql([ [0, { X: 0 }], [1, { X: 1 }], [1, { X: 2 }]]);
+	});
+
 	it('can get intersection of 2 dataframes with overlapping values', () => {
 		var df1 = new DataFrame({ values: [5, 6] })
 		var df2 = new DataFrame({ values: [6, 7] })

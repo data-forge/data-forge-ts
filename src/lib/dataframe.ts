@@ -5777,7 +5777,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
             return {
                 columnNames: content.columnNames,
                 values: new DistinctIterable<ValueT, ToT>(content.values, selector),
-                pairs: new DistinctIterable<[IndexT, ValueT],ToT>(content.pairs, (pair: [IndexT, ValueT]): ToT => selector && selector(pair[1]) || <ToT> <any> pair[1])
+                pairs: new DistinctIterable<[IndexT, ValueT],ToT>(content.pairs, (pair: [IndexT, ValueT]): ToT => selector ? selector(pair[1]) : <ToT> <any> pair[1])
             };
         });
     }
