@@ -1,7 +1,7 @@
 import { assert, expect } from 'chai';
 import 'mocha';
 import { Index } from '../lib/index';
-import { DataFrame } from '../lib/dataframe';
+import { DataFrame, IDataFrame } from '../lib/dataframe';
 import { ArrayIterable } from '../lib/iterables/array-iterable';
 import { Series } from '../lib/series';
 
@@ -1148,6 +1148,111 @@ describe('DataFrame series', () => {
         ]);
         expect(inflated.getIndex().head(2).toArray()).to.eql([100, 200]);
 	});
+
+    it('can inflate column to new columns with selector', () => {
+
+        const df = new DataFrame({
+            columnNames: ["a", "b"],
+            rows: [
+                [1, { X: 2, Y: 3 }],
+                [4, { X: 5, Y: 6 }],
+            ],
+            index: [100, 200],
+        });
+
+        const inflated = df.inflateSeries("b", value => ({
+            X2: value.X * 2,
+            Y2: value.Y * 2,
+        }));
+        expect(inflated.getColumnNames()).to.eql(["a", "b", "X2", "Y2"]);
+        expect(inflated.toRows()).to.eql([
+            [1, { X: 2, Y: 3 }, 4, 6],
+            [4, { X: 5, Y: 6 }, 10, 12],
+        ]);
+        expect(inflated.getIndex().toArray()).to.eql([100, 200]);
+    });
+
+    it('can inflate primitive column with selector on numeric index', () => {
+
+        const df = new DataFrame({
+            columnNames: ["id", "pair"],
+            rows: [
+                [1, "foo-bar"],
+                [2, "baz-qux"],
+            ],
+            index: [10, 20],
+        });
+
+        const inflated = df.inflateSeries("pair", (value: string) => {
+            const [left, right] = value.split("-");
+            return { left, right };
+        });
+        expect(inflated.getColumnNames()).to.eql(["id", "pair", "left", "right"]);
+        expect(inflated.toRows()).to.eql([
+            [1, "foo-bar", "foo", "bar"],
+            [2, "baz-qux", "baz", "qux"],
+        ]);
+        expect(inflated.getIndex().toArray()).to.eql([10, 20]);
+    });
+
+    it('can inflate column with typed selector, custom index type, and NewValueT', () => {
+
+        interface IColumnValue {
+            X: number;
+            Y: number;
+        }
+        interface IInputRow {
+            a: number;
+            b: IColumnValue;
+        }
+        interface IOutputRow extends IInputRow {
+            X2: number;
+            Y2: number;
+        }
+        interface IDirectOutputRow extends IInputRow {
+            X: number;
+            Y: number;
+        }
+
+        const df: IDataFrame<string, IInputRow> = new DataFrame<string, IInputRow>({
+            index: ["row1", "row2"],
+            values: [
+                { a: 1, b: { X: 2, Y: 3 } },
+                { a: 4, b: { X: 5, Y: 6 } },
+            ],
+        });
+
+        const inflatedDirect: IDataFrame<string, IDirectOutputRow> = df.inflateSeries<IDirectOutputRow>("b");
+        expect(inflatedDirect.first().X).to.eql(2);
+        expect(inflatedDirect.first().Y).to.eql(3);
+
+        const inflated: IDataFrame<string, IOutputRow> = df.inflateSeries<IOutputRow>(
+            "b",
+            (value: IColumnValue, index: number) => ({
+                X2: value.X + index,
+                Y2: value.Y * 10,
+            })
+        );
+        expect(inflated.getColumnNames()).to.eql(["a", "b", "X2", "Y2"]);
+        expect(inflated.first().X2).to.eql(2);
+        expect(inflated.toArray()).to.eql([
+            { a: 1, b: { X: 2, Y: 3 }, X2: 2, Y2: 30 },
+            { a: 4, b: { X: 5, Y: 6 }, X2: 6, Y2: 60 },
+        ]);
+        expect(inflated.getIndex().toArray()).to.eql(["row1", "row2"]);
+
+        const inflatedExplicit: IDataFrame<string, IOutputRow> = df.inflateSeries<IOutputRow, IColumnValue>(
+            "b",
+            value => ({
+                X2: value.X * 2,
+                Y2: value.Y * 2,
+            })
+        );
+        expect(inflatedExplicit.toArray()).to.eql([
+            { a: 1, b: { X: 2, Y: 3 }, X2: 4, Y2: 6 },
+            { a: 4, b: { X: 5, Y: 6 }, X2: 10, Y2: 12 },
+        ]);
+    });
 
 	it('can bring column to front', function () {
 
