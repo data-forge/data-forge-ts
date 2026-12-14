@@ -978,7 +978,7 @@ export interface IDataFrame<IndexT = number, ValueT = any> extends Iterable<Valu
      * const dfWithNewSeries = df.inflateSeries("SomeColumn", newColumnGenerator);
      * </pre>
      */
-    inflateSeries<NewValueT = ValueT> (columnName: string, selector?: SelectorWithIndexFn<IndexT, any>): IDataFrame<IndexT, ValueT>;
+    inflateSeries<NewValueT = ValueT, SeriesValueT = any> (columnName: string, selector?: SelectorWithIndexFn<SeriesValueT, any>): IDataFrame<IndexT, NewValueT>;
 
     /**
      * Partition a dataframe into a {@link Series} of *data windows*. 
@@ -4442,7 +4442,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
      * const dfWithNewSeries = df.inflateSeries("SomeColumn", newColumnGenerator);
      * </pre>
      */
-    inflateSeries<NewValueT = ValueT>(columnName: string, selector?: SelectorWithIndexFn<IndexT, any>): IDataFrame<IndexT, ValueT> {
+    inflateSeries<NewValueT = ValueT, SeriesValueT = any>(columnName: string, selector?: SelectorWithIndexFn<SeriesValueT, any>): IDataFrame<IndexT, NewValueT> {
 
         if (!isString(columnName)) throw new Error("Expected 'columnName' parameter to 'DataFrame.inflateSeries' to be a string that is the name of the column to inflate.");
 
@@ -4451,7 +4451,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
         }
 
         return this.zip(
-            this.getSeries(columnName).inflate(selector),
+            this.getSeries<SeriesValueT>(columnName).inflate(selector),
             (row1, row2) => Object.assign({}, row1, row2) //todo: this be should zip's default operation.
         );
     }
