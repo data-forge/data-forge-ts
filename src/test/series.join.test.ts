@@ -33,6 +33,16 @@ describe('Series join', () => {
 		expect(result.toArray()).to.eql([ { X: 5 }, { X: 6 }, { X: 7 }]);
 	});
 
+	it('union can work with a selector that returns a falsy value', () => {
+
+		var series1 = new Series({ values: [{ X: 0 }, { X: 1 }] })
+		var series2 = new Series({ values: [{ X: 0 }, { X: 2 }] })
+		var result = series1.union(series2, row=> row.X);
+
+		expect(result.toArray()).to.eql([ { X: 0 }, { X: 1 }, { X: 2 }]);
+		expect(result.toPairs()).to.eql([ [0, { X: 0 }], [1, { X: 1 }], [1, { X: 2 }]]);
+	});
+
 	it('can get intersection of 2 series with overlapping values', () => {
 		
 		var series1 = new Series({ values: [5, 6] })
