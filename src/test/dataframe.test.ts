@@ -19,6 +19,21 @@ describe('DataFrame', () => {
 		expect(baked).not.to.equal(dataframe);
 	});
 
+    it('baking preserves case-sensitive column names', () => {
+
+        const dataframe = new DataFrame({
+            columnNames: ['Name', 'name'],
+            rows: [[1, 2]],
+            caseSensitive: true,
+        });
+
+        const baked = dataframe.bake();
+
+        expect(baked.getColumnNames()).to.eql(['Name', 'name']);
+        expect(baked.toRows()).to.eql([[1, 2]]);
+        expect(baked.isCaseSensitive()).to.equal(true);
+    });
+
 	it('baking a baked dataframe returns same', () => {
 
 		var dataframe = new DataFrame({
