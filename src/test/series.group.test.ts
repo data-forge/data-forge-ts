@@ -52,6 +52,17 @@ describe('Series group', () => {
         expect(grouped.at(2)!.getIndex().toArray()).to.eql([40, 60]);
         expect(grouped.at(3)!.getIndex().toArray()).to.eql([70]);
     });
+
+    it('can group by the name of an object property', () => {
+        var series = new Series([{ word: 'constructor' }, { word: 'the' }, { word: '__proto__' }, { word: 'constructor' }, { word: '__proto__' }]);
+
+        var grouped = series.groupBy(row => row.word);
+
+        expect(grouped.count()).to.eql(3);
+        expect(grouped.at(0)!.toPairs()).to.eql([[0, { word: 'constructor' }], [3, { word: 'constructor' }]]);
+        expect(grouped.at(1)!.toPairs()).to.eql([[1, { word: 'the' }]]);
+        expect(grouped.at(2)!.toPairs()).to.eql([[2, { word: '__proto__' }], [4, { word: '__proto__' }]]);
+    });
     
 	it('can group sequential duplicates and take first index', () =>  {
 
