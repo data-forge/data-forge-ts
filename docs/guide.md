@@ -159,7 +159,7 @@ If you are on Node.js and want the file system functions please also install the
 
     npm install --save data-forge-fs
 
-Require the module into your JavaScript code:
+Require the module in CommonJS JavaScript:
 
 ```javascript
 const dataForge = require('data-forge');
@@ -174,22 +174,23 @@ import * as dataForge from 'data-forge';
 Or just import classes and functions in TypeScript:
 
 ```typescript
-import { readFile, Series, DataFrame } from 'data-forge';
+import { Series, DataFrame } from 'data-forge';
 ```
 
-To use the file system functions also import the fs module in JavaScript:
+To add the file system functions in CommonJS, also load `data-forge-fs`:
 
 ```javascript
 require('data-forge-fs');
 ```
 
-Or in TypeScript:
+Or use the side-effect import in TypeScript that is compiled to CommonJS:
 
 ```typescript
 import 'data-forge-fs';
 ```
 
-The file system module auguments the core Data-Forge API and adds readFile and writeFile function to support access to data files under Node.js.
+In CommonJS, the file system module augments the core Data-Forge API with
+functions such as `readFileSync`.
 
 To visualize data, also install [Data-Forge Plot](https://www.npmjs.com/package/data-forge-plot):
 
@@ -206,6 +207,42 @@ Or in TypeScript:
 ```typescript
 import 'data-forge-plot';
 ```
+
+### Running TypeScript directly with Node.js 24
+
+When you run an `.mts` file directly (or a `.ts` file that Node treats as an
+ES module), Node strips types without converting the module to CommonJS.
+The `data-forge-fs` side-effect import adds `readFileSync` to the CommonJS
+`module.exports` object of `data-forge`; Node does not add that property to
+the `import * as dataForge` namespace.
+
+Instead, import `readFileSync` from `data-forge-fs` and call it directly.
+Create `sample.csv` in your working directory:
+
+```csv
+item,total
+example,7
+```
+
+Save this as `example.mts`:
+
+```typescript
+import { readFileSync } from 'data-forge-fs';
+
+const dataFrame = readFileSync('./sample.csv').parseCSV();
+console.log(dataFrame.toArray());
+```
+
+Run it with `node example.mts`. Node does not type-check the file. For a
+separate type check, install `typescript` and `@types/node` as development
+dependencies and run:
+
+```bash
+npx tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext example.mts
+```
+
+The file system examples below use the augmented CommonJS API. In native ESM,
+import the file system functions directly as in the example above.
 
 ## Browser installation and setup
 
