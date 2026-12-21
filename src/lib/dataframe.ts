@@ -4000,6 +4000,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
     
             return {
                 columnNames: renamedColumns,
+                caseSensitive: content.isCaseSensitive,
                 index: content.index,
                 values: new SelectIterable<ValueT, NewValueT>(content.values, remapValue),
                 pairs: new SelectIterable<[IndexT, ValueT], [IndexT, NewValueT]>(content.pairs, pair => {
