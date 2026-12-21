@@ -5057,6 +5057,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
             const content = this.getContent();
             return {
                 columnNames: content.columnNames,
+                caseSensitive: content.isCaseSensitive,
                 values: new WhereIterable(content.values, predicate),
                 pairs: new WhereIterable(content.pairs, pair => predicate(pair[1]))
             };

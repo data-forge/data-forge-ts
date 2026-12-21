@@ -162,6 +162,21 @@ describe('DataFrame', () => {
 		expect(filtered.toArray()).to.eql([100, 200]);		
     });
 
+    it('filter and where preserve case-sensitive columns', () => {
+
+        const df = new DataFrame({
+            columnNames: ['USD', 'usd'],
+            rows: [[20, 3], [10, 0]],
+            caseSensitive: true,
+        });
+
+        for (const result of [df.filter(row => row.usd === 0), df.where(row => row.usd === 0)]) {
+            expect(result.getColumnNames()).to.eql(['USD', 'usd']);
+            expect(result.toRows()).to.eql([[10, 0]]);
+            expect(result.isCaseSensitive()).to.equal(true);
+        }
+    });
+
 	it('can skip while', () =>  {
 
 		var dataframe = new DataFrame({ index: [0, 1, 2, 3], values: [true, true, false, true] });
