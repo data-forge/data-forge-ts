@@ -851,6 +851,21 @@ describe('DataFrame series', () => {
         expect(reordered2.getColumnNames()).to.eql([ 'Col_A', 'col_a' ]);
     });
 
+    it('renaming a series preserves case-sensitive column names', () => {
+
+        const df = new DataFrame({
+            columnNames: ['Name', 'score'],
+            rows: [['Ada', 0]],
+            caseSensitive: true,
+        });
+
+        const renamed = df.renameSeries({ score: 'name' });
+
+        expect(renamed.getColumnNames()).to.eql(['Name', 'name']);
+        expect(renamed.toRows()).to.eql([['Ada', 0]]);
+        expect(renamed.isCaseSensitive()).to.equal(true);
+    });
+
 	it('can rename single column', () => {
 
 		var df = new DataFrame({
