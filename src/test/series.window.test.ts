@@ -420,4 +420,16 @@ describe('Series window', () => {
 			[9, 7],
 		]);
     });
+
+	it('rolling windows keep their own values when they are collected', function () {
+
+		var series = new Series({ index: [10, 20, 30, 40], values: [1, 2, 3, 4] });
+		var windows = series.rollingWindow(2).toArray();
+
+		expect(windows.map(window => window.toPairs())).to.eql([
+			[[10, 1], [20, 2]],
+			[[20, 2], [30, 3]],
+			[[30, 3], [40, 4]],
+		]);
+	});
 });

@@ -48,7 +48,7 @@ export class DataFrameRollingWindowIterator<IndexT, ValueT> implements Iterator<
 
         const window = new DataFrame<IndexT, ValueT>({
             columnNames: this.columnNames,
-            pairs: this.curWindow
+            pairs: this.curWindow.slice() // Copy the rows, because `curWindow` is changed when the next window is computed.
         });
 
         return {

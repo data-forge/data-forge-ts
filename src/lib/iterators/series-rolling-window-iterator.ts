@@ -47,7 +47,7 @@ export class SeriesRollingWindowIterator<IndexT, ValueT> implements Iterator<[In
         }
 
         const window = new Series<IndexT, ValueT>({
-            pairs: this.curWindow
+            pairs: this.curWindow.slice() // Copy the rows, because `curWindow` is changed when the next window is computed.
         });
 
         return {

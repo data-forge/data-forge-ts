@@ -408,4 +408,16 @@ describe('DataFrame window', () => {
 			[2, 14],
 		]);
 	});
+
+	it('rolling windows keep their own rows when they are collected', () => {
+
+		var dataFrame = new DataFrame([{ A: 1 }, { A: 2 }, { A: 3 }, { A: 4 }]);
+		var windows = dataFrame.rollingWindow(2).toArray();
+
+		expect(windows.map(window => window.toArray())).to.eql([
+			[{ A: 1 }, { A: 2 }],
+			[{ A: 2 }, { A: 3 }],
+			[{ A: 3 }, { A: 4 }],
+		]);
+	});
 });
