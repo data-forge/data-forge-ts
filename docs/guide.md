@@ -1440,6 +1440,23 @@ const distinctDf = df.distinct(row => row.SomeColumn); // Compare 'SomeColumn' f
 
 The result is a `DataFrame` with duplicate rows removed. The first index for each group of duplicates is preserved.
 
+When column names come from variables, use bracket notation. For example, `row[branch]` reads the column named by `branch`, while `row.branch` always reads the column literally named `branch`.
+
+```javascript
+const { DataFrame } = require('data-forge');
+const orders = new DataFrame([
+    { Branch: 'North', 'Postal code': '01234' },
+    { Branch: 'North', 'Postal code': '01234' },
+    { Branch: 'South', 'Postal code': '01234' },
+]);
+const branch = 'Branch';
+const postalCode = 'Postal code';
+const locations = orders.distinct(row => JSON.stringify([row[branch], row[postalCode]]));
+console.log(locations.count()); // 2
+```
+
+For these string columns, serializing the pair gives equal keys for equal values, even if the values contain punctuation. Returning a new array directly would compare array identities, so each row would appear distinct.
+
 The series version of this function takes no parameters:
 
 ```javascript

@@ -919,6 +919,21 @@ describe('DataFrame', () => {
 		]);
     });
    
+	it('can select distinct pairs using variable column names', () => {
+		const rows = [
+			{ Branch: 'A$B', 'Postal code': 'C' },
+			{ Branch: 'A', 'Postal code': 'B$C' },
+			{ Branch: 'A$B', 'Postal code': 'C' },
+		];
+		const df = new DataFrame({ index: [10, 20, 30], values: rows });
+		const branch = 'Branch';
+		const postalCode = 'Postal code';
+
+		const locations = df.distinct(row => JSON.stringify([row[branch], row[postalCode]]));
+
+		expect(locations.toPairs()).to.eql([[10, rows[0]], [20, rows[1]]]);
+	});
+
 	it('can truncate string values', () => {
 
 		var df = new DataFrame({
