@@ -1554,7 +1554,36 @@ const smaPeriod = // ... configurable moving average period ...
 const smaSeries = series.rollingWindow(smaPeriod).select(window => window.sum() / smaPeriod);
 ```
 
-Who would have thought that computing a rolling average in JavaScript was so simple?
+### Rolling minimum and maximum across columns
+
+Use `rollingWindow` to calculate the lowest price and highest price over the same rows. Each window produces one result. Here `withIndex` labels each result with the first row's original index.
+
+```javascript
+const { DataFrame } = require('data-forge');
+const prices = new DataFrame({
+    index: [10, 20, 30, 40],
+    values: [
+        { low: 7, high: 9 },
+        { low: 5, high: 8 },
+        { low: 6, high: 11 },
+        { low: 4, high: 10 },
+    ],
+});
+
+const ranges = prices.rollingWindow(3)
+    .withIndex(window => window.getIndex().first())
+    .select(window => ({
+        low: window.getSeries('low').min(),
+        high: window.getSeries('high').max(),
+    }));
+
+console.log(ranges.toPairs());
+// [[10, { low: 5, high: 11 }], [20, { low: 4, high: 11 }]]
+```
+
+Only complete windows are emitted. Four rows give two windows of three rows each. If you need trailing results for indices 30 and 40, you need to handle those shorter windows separately.
+
+Calling `prices.skip(i).take(3)` for every row can repeatedly scan the first `i` rows when you evaluate each window. `rollingWindow` advances through the input one row at a time. Each call to `min()` or `max()` still scans its column in the current window.
 
 ## Variable window
 
