@@ -96,6 +96,46 @@ export interface ICSVOutputOptions {
      * Defaults to true.
      */
     header?: boolean;
+
+    /**
+     * Set to true to quote every field.
+     * Set to an array of booleans to choose which columns are quoted, by column position.
+     * Set to a function that takes a value and its column position and returns true to quote that value.
+     * Fields that need quotes are always quoted. Null, undefined and Date values are never quoted.
+     * Defaults to false.
+     */
+    quotes?: boolean | boolean[] | ((value: any, columnIndex: number) => boolean);
+
+    /**
+     * The character used to quote fields.
+     * Defaults to the double quote character.
+     */
+    quoteChar?: string;
+
+    /**
+     * The character used to escape the quote character inside a field.
+     * Defaults to the double quote character.
+     */
+    escapeChar?: string;
+
+    /**
+     * The string that separates fields.
+     * Defaults to a comma.
+     */
+    delimiter?: string;
+
+    /**
+     * The string that separates rows.
+     * Defaults to "\r\n".
+     */
+    newline?: string;
+
+    /**
+     * Set to true to leave out rows that are a single empty string.
+     * Set to "greedy" to also leave out rows where every field is empty or whitespace.
+     * Defaults to false.
+     */
+    skipEmptyLines?: boolean | string;
 }
 
 /**
