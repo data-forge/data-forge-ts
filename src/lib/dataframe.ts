@@ -3749,6 +3749,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
 
             return {
                 columnNames: newColumnNames,
+                caseSensitive: content.isCaseSensitive,
                 index: content.index,
                 values: new SelectIterable<ValueT, NewValueT>(content.values, value => {
                     const clone: any = Object.assign({}, value);

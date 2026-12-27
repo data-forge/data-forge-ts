@@ -372,6 +372,22 @@ describe('DataFrame series', () => {
 		]);
 	});
 
+	it('dropSeries preserves the case of the remaining columns', () => {
+		const dataFrame = new DataFrame({
+			columnNames: ['SKU', 'sku', 'temporary'],
+			rows: [['A1', 0, true]],
+			index: [7],
+			caseSensitive: true,
+		});
+
+		const result = dataFrame.dropSeries('temporary');
+
+		expect(result.getColumnNames()).to.eql(['SKU', 'sku']);
+		expect(result.toRows()).to.eql([['A1', 0]]);
+		expect(result.toPairs()).to.eql([[7, { SKU: 'A1', sku: 0 }]]);
+		expect(result.isCaseSensitive()).to.equal(true);
+	});
+
 	it('can drop multiple columns', () => {
 		
 		var dataFrame = new DataFrame({
