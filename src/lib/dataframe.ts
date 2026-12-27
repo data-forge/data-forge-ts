@@ -3693,6 +3693,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
             const content = this.getContent();
             return {
                 columnNames: columnNames,
+                caseSensitive: content.isCaseSensitive,
                 index: content.index,
                 values: new SelectIterable<ValueT, NewValueT>(content.values, (value: any) => {
                     const output: any = {};

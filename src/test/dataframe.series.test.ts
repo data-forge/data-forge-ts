@@ -455,6 +455,22 @@ describe('DataFrame series', () => {
 		]);
 	});
 	
+	it('subset preserves case-sensitive column names', () => {
+		const dataFrame = new DataFrame({
+			columnNames: ['Name', 'name', 'other'],
+			rows: [['Ada', 0, 1]],
+			index: [7],
+			caseSensitive: true,
+		});
+
+		const subset = dataFrame.subset(['name', 'Name']);
+
+		expect(subset.getColumnNames()).to.eql(['name', 'Name']);
+		expect(subset.toRows()).to.eql([[0, 'Ada']]);
+		expect(subset.getIndex().toArray()).to.eql([7]);
+		expect(subset.isCaseSensitive()).to.equal(true);
+	});
+
 	it('can keep column', () => {
 		
 		var dataFrame = new DataFrame({
