@@ -2650,7 +2650,7 @@ export class Series<IndexT = number, ValueT = any> implements ISeries<IndexT, Va
             if (configAsAny.getTypeCode !== undefined) {
                 const typeCode = configAsAny.getTypeCode();
                 if (typeCode === "dataframe" || typeCode === "series") {
-                    if (configAsAny.content !== undefined) {
+                    if (configAsAny.content != null) {
                         this.content = configAsAny.content;
                     }
                     else {

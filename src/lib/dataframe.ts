@@ -1924,6 +1924,7 @@ export interface IDataFrame<IndexT = number, ValueT = any> extends Iterable<Valu
 
     /**
      * Sorts the dataframe in ascending order by a value defined by the user-defined selector function. 
+     * The source is not initialized until the ordered dataframe is read.
      * 
      * @param selector User-defined selector function that selects the value to sort by.
      * 
@@ -1940,6 +1941,7 @@ export interface IDataFrame<IndexT = number, ValueT = any> extends Iterable<Valu
 
     /**
      * Sorts the dataframe in descending order by a value defined by the user-defined selector function. 
+     * The source is not initialized until the ordered dataframe is read.
      * 
      * @param selector User-defined selector function that selects the value to sort by.
      * 
@@ -2302,6 +2304,7 @@ export interface IDataFrame<IndexT = number, ValueT = any> extends Iterable<Valu
 
     /**
      * Reshape (or pivot) a dataframe based on column values.
+     * Grouping is deferred until the pivot is read.
      * This is a powerful function that combines grouping, aggregation and sorting.
      *
      * @param columnOrColumns Column name whose values make the new DataFrame's columns.
@@ -3050,7 +3053,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
             if (configAsAny.getTypeCode !== undefined) {
                 const typeCode = configAsAny.getTypeCode();
                 if (typeCode === "dataframe" || typeCode === "series") {
-                    if (configAsAny.content !== undefined) {
+                    if (configAsAny.content != null) {
                         this.content = configAsAny.content;
                     }
                     else {
@@ -6076,6 +6079,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
 
     /**
      * Sorts the dataframe in ascending order by a value defined by the user-defined selector function. 
+     * The source is not initialized until the ordered dataframe is read.
      * 
      * @param selector User-defined selector function that selects the value to sort by.
      * 
@@ -6089,11 +6093,8 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
      * </pre>
      */
     orderBy<SortT> (selector: SelectorWithIndexFn<ValueT, SortT>): IOrderedDataFrame<IndexT, ValueT, SortT> {
-        const content = this.getContent();
         return new OrderedDataFrame<IndexT, ValueT, SortT>({
-            columnNames: content.columnNames,
-            values: content.values, 
-            pairs: content.pairs, 
+            getContent: () => this.getContent(),
             selector: selector, 
             direction: Direction.Ascending, 
             parent: null,
@@ -6102,6 +6103,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
 
     /**
      * Sorts the dataframe in descending order by a value defined by the user-defined selector function. 
+     * The source is not initialized until the ordered dataframe is read.
      * 
      * @param selector User-defined selector function that selects the value to sort by.
      * 
@@ -6115,11 +6117,8 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
      * </pre>
      */
     orderByDescending<SortT> (selector: SelectorWithIndexFn<ValueT, SortT>): IOrderedDataFrame<IndexT, ValueT, SortT> {
-        const content = this.getContent();
         return new OrderedDataFrame<IndexT, ValueT, SortT>({
-            columnNames: content.columnNames,
-            values: content.values, 
-            pairs: content.pairs, 
+            getContent: () => this.getContent(),
             selector: selector, 
             direction: Direction.Descending, 
             parent: null,
@@ -6666,6 +6665,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
     
     /**
      * Reshape (or pivot) a dataframe based on column values.
+     * Grouping is deferred until the pivot is read.
      * This is a powerful function that combines grouping, aggregation and sorting.
      *
      * @param columnOrColumns Column name whose values make the new DataFrame's columns.
@@ -7405,20 +7405,8 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
  * The configuration for an ordered dataframe.
  */
 interface IOrderedDataFrameConfig<IndexT, ValueT, SortT> {
-    //
-    // The order of columns for the data frame.
-    //
-    columnNames: string[] | Iterable<string>;
-
-    //
-    // The source values for the ordered dataframe.
-    //
-    values: Iterable<ValueT>;
-
-    //
-    // The source pairs (index,value) for the ordered dataframe.
-    //
-    pairs: Iterable<[IndexT, ValueT]>;
+    // Resolve the original source only when the ordered dataframe is read.
+    getContent: () => IDataFrameContent<IndexT, ValueT>;
 
     //
     // The selector used to get the sorting key for the orderby operation.
@@ -7488,10 +7476,13 @@ class OrderedDataFrame<IndexT = number, ValueT = any, SortT = any>
         valueSortSpecs.push(OrderedDataFrame.makeSortSpec(sortLevel, config.selector, config.direction));
         pairSortSpecs.push(OrderedDataFrame.makeSortSpec(sortLevel, OrderedDataFrame.makePairsSelector(config.selector), config.direction));
 
-        super({
-            columnNames: config.columnNames,
-            values: new OrderedIterable(config.values, valueSortSpecs),
-            pairs: new OrderedIterable(config.pairs, pairSortSpecs)
+        super(() => {
+            const content = config.getContent();
+            return {
+                columnNames: content.columnNames,
+                values: new OrderedIterable(content.values, valueSortSpecs),
+                pairs: new OrderedIterable(content.pairs, pairSortSpecs)
+            };
         });
 
         this.config = config;
@@ -7513,9 +7504,7 @@ class OrderedDataFrame<IndexT = number, ValueT = any, SortT = any>
      */
     thenBy<SortT> (selector: SelectorWithIndexFn<ValueT, SortT>): IOrderedDataFrame<IndexT, ValueT, SortT> {
         return new OrderedDataFrame<IndexT, ValueT, SortT>({
-            columnNames: this.config.columnNames,
-            values: this.config.values, 
-            pairs: this.config.pairs, 
+            getContent: this.config.getContent,
             selector: selector, 
             direction: Direction.Ascending, 
             parent: this,
@@ -7538,9 +7527,7 @@ class OrderedDataFrame<IndexT = number, ValueT = any, SortT = any>
      */
     thenByDescending<SortT> (selector: SelectorWithIndexFn<ValueT, SortT>): IOrderedDataFrame<IndexT, ValueT, SortT> {
         return new OrderedDataFrame<IndexT, ValueT, SortT>({
-            columnNames: this.config.columnNames,
-            values: this.config.values, 
-            pairs: this.config.pairs, 
+            getContent: this.config.getContent,
             selector: selector, 
             direction: Direction.Descending, 
             parent: this,

@@ -1774,6 +1774,8 @@ Please see example 12 in the [Data-Forge examples repo](https://github.com/data-
 You can use the `pivot` function for advanced reshaping and transformation of a dataframe.
 
 Pivoting combines grouping, aggregation and sorting operations into one simple function call.
+Like `orderBy` and `orderByDescending`, `pivot` defers reading the source dataframe until you request data or column names.
+Sorting still requires the whole input, even if you only take the first few rows.
 
 Before you try and understand how to pivot a dataframe make sure you understand how to summarize a dataframe by reading the earlier Summarize section.
 
