@@ -6,6 +6,31 @@ const DataFrame = dataForge.DataFrame;
 
 describe('DataFrame sort', () => {
 
+    it('can copy an ordered dataframe before reading it', () => {
+        const sorted = new DataFrame([{ x: 2 }, { x: 1 }]).orderBy(row => row.x);
+        const frame = new DataFrame(sorted);
+        const series = new dataForge.Series(sorted);
+        expect(frame.toArray()).to.eql([{ x: 1 }, { x: 2 }]);
+        expect(series.toArray()).to.eql([{ x: 1 }, { x: 2 }]);
+    });
+
+    it('does not initialize the source while chaining sort keys', () => {
+        let reads = 0;
+        const source = new DataFrame(() => {
+            ++reads;
+            return {
+                index: [10, 11, 12],
+                values: [{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 2, y: 1 }],
+            };
+        });
+
+        const sorted = source.orderByDescending(row => row.x).thenBy(row => row.y);
+        expect(reads).to.equal(0);
+        expect(sorted.getIndex().toArray()).to.eql([12, 11, 10]);
+        expect(sorted.getColumnNames()).to.eql(["x", "y"]);
+        expect(reads).to.equal(1);
+    });
+
 	it('can sort nested objects using selector - ascending', function () {
 		var dataframe = new DataFrame({
 			index: [10, 11, 12, 13], 

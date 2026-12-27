@@ -13,6 +13,19 @@ import { Series } from '../lib/series';
 
 describe('DataFrame pivot examples', () => {
 
+    it('defers grouping until the pivot is read', () => {
+        let reads = 0;
+        const source = new DataFrame(() => {
+            ++reads;
+            return { values: [{ key: "b", value: 2 }, { key: "a", value: 1 }, { key: "b", value: 3 }] };
+        });
+
+        const pivot = source.pivot("key", "value", values => values.sum());
+        expect(reads).to.equal(0);
+        expect(pivot.toArray()).to.eql([{ key: "a", value: 1 }, { key: "b", value: 5 }]);
+        expect(reads).to.equal(1);
+    });
+
     var df: DataFrame<number, any>;
 
     beforeEach(() => {
