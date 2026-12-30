@@ -646,6 +646,28 @@ describe('DataFrame series', () => {
 		expect(mergedSeries.toArray()).to.eql([3, 1]);
     });
     
+    it('keeps case-sensitive column names when adding and replacing series', () => {
+        const df = new DataFrame({ caseSensitive: true, values: [{ A: 1 }] });
+        const added = df.withSeries("a", new Series([2]));
+        const replaced = added.withSeries("A", new Series([3]));
+
+        expect(added.getColumnNames()).to.eql(["A", "a"]);
+        expect(added.toRows()).to.eql([[1, 2]]);
+        expect(replaced.isCaseSensitive()).to.equal(true);
+        expect(replaced.toRows()).to.eql([[3, 2]]);
+    });
+
+    it('keeps case sensitivity and the imported index when setting the first series', () => {
+        const df = new DataFrame({ caseSensitive: true, values: [] });
+        const first = df.withSeries("A", new Series({ index: [7], values: [1] }));
+        const added = first.withSeries("a", new Series({ index: [7], values: [2] }));
+
+        expect(first.isCaseSensitive()).to.equal(true);
+        expect(added.getIndex().toArray()).to.eql([7]);
+        expect(added.getColumnNames()).to.eql(["A", "a"]);
+        expect(added.toRows()).to.eql([[1, 2]]);
+    });
+
 	it('can set series on empty dataframe', () => {
 
 		var dataFrame = new DataFrame();
