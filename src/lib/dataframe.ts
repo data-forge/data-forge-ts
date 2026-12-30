@@ -3468,14 +3468,16 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
             else { 
                 importSeries = series! as ISeries<IndexT, SeriesValueT>;
             }
-                
-            
-            return importSeries.inflate<ValueT>(value => {
-                    var row: any = {};
+
+            return new DataFrame<IndexT, OutputValueT>(() => ({
+                caseSensitive: this.isCaseSensitive(),
+                index: importSeries.getIndex(),
+                values: new SelectIterable<SeriesValueT, OutputValueT>(importSeries, value => {
+                    const row: any = {};
                     row[columnName] = value;
                     return row;
-                })
-                .cast<OutputValueT>();
+                }),
+            }));
         }
 
         return new DataFrame<IndexT, OutputValueT>(() => {    
@@ -3493,6 +3495,7 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
     
             return {
                 columnNames: newColumnNames,
+                caseSensitive: this.isCaseSensitive(),
                 index: this.getContent().index,
                 pairs: new SelectIterable<[IndexT, ValueT], [IndexT, OutputValueT]>(this.getContent().pairs, pair => {
                     const index = pair[0];
