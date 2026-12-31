@@ -5068,23 +5068,7 @@ export class Series<IndexT = number, ValueT = any> implements ISeries<IndexT, Va
      * </pre>
      */
     min (): number {
-
-        let min: number | undefined;
-
-        for (const value of this.asNumberSeries()) {
-            if (min === undefined) {
-                min = value;
-            }
-            else {
-                min = Math.min(min, value);
-            }
-        }
-
-        if (min === undefined) {
-            return 0;
-        }
-
-        return min;
+        return this.extrema()[0];
     }
 
     /**
@@ -5118,23 +5102,7 @@ export class Series<IndexT = number, ValueT = any> implements ISeries<IndexT, Va
      * </pre>
      */
     max (): number {
-
-        let max: number | undefined;
-
-        for (const value of this.asNumberSeries()) {
-            if (max === undefined) {
-                max = value;
-            }
-            else {
-                max = Math.max(max, value);
-            }
-        }
-
-        if (max === undefined) {
-            return 0;
-        }
-
-        return max;
+        return this.extrema()[1];
     }
 
     /**
@@ -5168,7 +5136,26 @@ export class Series<IndexT = number, ValueT = any> implements ISeries<IndexT, Va
      * </pre>
      */
     range (): number {
-        return this.max() - this.min();
+        const [min, max] = this.extrema();
+        return max - min;
+    }
+
+    // Validate and aggregate in the same pass so lazy selectors run once per value.
+    private extrema (): [number, number] {
+        let min: number | undefined;
+        let max: number | undefined;
+        for (const value of this) {
+            if (value === null || value === undefined) {
+                continue;
+            }
+            if (typeof value !== "number") {
+                throw new Error("Expected series to contain only numbers, you should parse this series or filter out non-number values.");
+            }
+
+            min = min === undefined ? value : Math.min(min, value);
+            max = max === undefined ? value : Math.max(max, value);
+        }
+        return min === undefined || max === undefined ? [0, 0] : [min, max];
     }
     
     /**
