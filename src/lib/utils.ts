@@ -97,6 +97,11 @@ export function isDate(v: any): v is Date {
     return Object.prototype.toString.call(v) === "[object Date]";
 }
 
+export function getMergeKey(index: any): string | number {
+    // Date.toString() omits milliseconds. Numeric timestamps stay distinct from the other string keys.
+    return isDate(index) ? index.getTime() : index.toString();
+}
+
 export function isBoolean(v: any): v is boolean {
     return t(v).isBoolean;
 }
