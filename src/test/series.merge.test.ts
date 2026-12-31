@@ -185,6 +185,16 @@ describe('Series merge', () => {
         ]);
     });
 
+    it('matches date indices by millisecond when merging series', () => {
+        const first = new Series({ index: [new Date(200), new Date(100)], values: [2, 1] });
+        const second = new Series({ index: [new Date(100), new Date(200)], values: [10, 20] });
+
+        expect(Series.merge([first, second]).toPairs()).to.eql([
+            [new Date(100), [1, 10]],
+            [new Date(200), [2, 20]],
+        ]);
+    });
+
 	it('can merge empty series', () => {
 
 		const series1 = new Series();

@@ -29,7 +29,7 @@ import Table from 'easy-table';
 import moment from "dayjs";
 import { ISeries, Series, SelectorWithIndexFn, PredicateFn, ComparerFn, SelectorFn, AggregateFn, Zip2Fn, Zip3Fn, Zip4Fn, Zip5Fn, ZipNFn, CallbackFn, JoinFn, GapFillFn, ISeriesConfig } from './series';
 import { ColumnNamesIterable } from './iterables/column-names-iterable';
-import { toMap, makeDistinct, mapIterable, determineType, toMap2, isArray, isString, isFunction, isObject, isUndefined, isNumber } from './utils';
+import { getMergeKey, toMap, makeDistinct, mapIterable, determineType, toMap2, isArray, isString, isFunction, isObject, isUndefined, isNumber } from './utils';
 import { ISerializedDataFrame } from "@data-forge/serialization";
 import JSON5 from 'json5';
 
@@ -3527,14 +3527,14 @@ export class DataFrame<IndexT = number, ValueT = any> implements IDataFrame<Inde
 
         let resultIsCaseSensitive = false;
 
-        const rowMap = new Map<string, { index: IndexT, value: any }>();
+        const rowMap = new Map<string | number, { index: IndexT, value: any }>();
         for (const dataFrame of dataFrames) {
             if (dataFrame.isCaseSensitive()) {
                 resultIsCaseSensitive = true;
             }
 
             for (const pair of dataFrame.toPairs()) {
-                const index = (pair[0] as any).toString();
+                const index = getMergeKey(pair[0]);
                 if (!rowMap.has(index)) {
                     rowMap.set(index, { index: pair[0], value: pair[1] });
                 }

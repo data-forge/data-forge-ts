@@ -342,6 +342,24 @@ describe('DataFrame merge', () => {
         expect(merged.getColumnNames()).to.eql(["Name", "name"]);
     });
 
+    it('matches date indices by millisecond when merging dataframes', () => {
+        const first = new DataFrame({
+            index: [new Date(200), new Date(100)],
+            columnNames: ["A"],
+            rows: [[2], [1]],
+        });
+        const second = new DataFrame({
+            index: [new Date(100), new Date(200)],
+            columnNames: ["B"],
+            rows: [[10], [20]],
+        });
+
+        expect(DataFrame.merge([first, second]).toPairs()).to.eql([
+            [new Date(100), { A: 1, B: 10 }],
+            [new Date(200), { A: 2, B: 20 }],
+        ]);
+    });
+
     it('can merge dataframes indexed by date', () => {
 
         const index1 = [

@@ -27,7 +27,7 @@ import moment from "dayjs";
 // @ts-ignore
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 moment.extend(customParseFormat);
-import { toMap, isArray, isFunction, isNumber, isString, isDate, isObject } from './utils';
+import { getMergeKey, toMap, isArray, isFunction, isNumber, isString, isDate, isObject } from './utils';
 import { range, replicate } from '..';
 import numeral from 'numeral';
 import { CachedIteratorIterable } from './iterables/cached-iterator-iterable';
@@ -2842,12 +2842,12 @@ export class Series<IndexT = number, ValueT = any> implements ISeries<IndexT, Va
      */
     static merge<MergedValueT = any, IndexT = any>(series: Iterable<ISeries<IndexT, any>>): ISeries<IndexT, MergedValueT[]> {
 
-        const rowMap = new Map<string, { index: IndexT, values: any[]}>();
+        const rowMap = new Map<string | number, { index: IndexT, values: any[]}>();
         const numSeries = Array.from(series).length; //TODO: Be nice not to have to do this.
         let seriesIndex = 0;
         for (const workingSeries of series) {
             for (const pair of workingSeries.toPairs()) {
-                const index = pair[0].toString();
+                const index = getMergeKey(pair[0]);
                 if (!rowMap.has(index)) {
                     rowMap.set(index, { index: pair[0], values: new Array(numSeries) });
                 }
