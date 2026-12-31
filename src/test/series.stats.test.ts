@@ -5,6 +5,24 @@ import { ArrayIterable } from '../lib/iterables/array-iterable';
 
 describe('Series stats', () => {
 
+    for (const method of ["min", "max", "range"] as ("min" | "max" | "range")[]) {
+        it(method + ' visits each value only once', () => {
+            let calls = 0;
+            const source = new Series([4, -2, 7, 1]).select(value => {
+                calls++;
+                return value;
+            });
+            expect(source[method]()).to.eql({ min: -2, max: 7, range: 9 }[method]);
+            expect(calls).to.eql(4);
+        });
+
+        it(method + ' keeps empty and non-numeric behaviour', () => {
+            expect(new Series([])[method]()).to.eql(0);
+            expect(new Series([null, undefined])[method]()).to.eql(0);
+            expect(() => new Series([1, "2"])[method]()).to.throw(/only numbers/);
+        });
+    }
+
     it('sum throws for series of strings', () => {
 
         const series = new Series(["3", "4"]);
